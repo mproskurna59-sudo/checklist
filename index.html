@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Чек-лист новорічних канікул</title>
+<meta name="claude:search" content="Інтерактивний зимовий чек-лист для родини з персонажем-помічником. Натискаєш на виконане завдання — воно закреслюється, зростає шкала прогресу й зірочки, а наприкінці зʼявляється святкове привітання з конфеті. Сніговик-помічник Сніжик хвалить за кожне завдання. Схоже на бінго або список справ на канікули для дітей і батьків.">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{--sun:#FFC800;--red:#E4242A;--navy:#1D2B5E;--ink:#23233F;--line:#FFD65A;--green:#2DB86A}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Nunito,"Segoe UI",system-ui,sans-serif;color:var(--navy);min-height:100vh;background:linear-gradient(180deg,#CDE8FF 0%,#EAF5FF 40%,#FFFCF0 100%);overflow-x:hidden;-webkit-tap-highlight-color:transparent}
+button{font:inherit;border:0;background:none;cursor:pointer;color:inherit}
+.snow{position:fixed;inset:0;pointer-events:none;z-index:0}
+.snow i{position:absolute;top:-30px;color:#fff;opacity:.85;animation:fall linear infinite;font-style:normal}
+@keyframes fall{to{transform:translateY(110vh) rotate(360deg)}}
+.wrap{position:relative;z-index:1;max-width:880px;margin:0 auto;padding:18px 16px 40px}
+/* header */
+.head{display:flex;align-items:flex-end;gap:14px}
+.rori{width:140px;flex:none;position:relative;cursor:pointer;animation:bob 2.6s ease-in-out infinite;transform-origin:50% 100%}
+.rori svg{width:100%;display:block;filter:drop-shadow(0 10px 12px rgba(160,100,0,.25))}.armR{transform-origin:90px 78px;animation:wave 1.2s ease-in-out infinite}@keyframes wave{50%{transform:rotate(-14deg)}}.eyes{transform-origin:60px 32px;animation:blink 4s infinite}@keyframes blink{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.1)}}.sunbig{width:130px;margin:-75px auto 4px}
+.rori.hop{animation:hop .8s cubic-bezier(.3,1.4,.5,1)}
+@keyframes bob{50%{transform:translateY(-6px)}}
+@keyframes hop{30%{transform:translateY(-40px) scale(.95,1.06)}60%{transform:scale(1.06,.92)}}
+.title{flex:1;background:#FFF4C8;border:5px solid var(--sun);border-radius:30px;padding:16px 18px;text-align:center;position:relative;margin-bottom:10px}
+.title h1{font-weight:900;color:var(--red);font-size:clamp(28px,6vw,46px);line-height:1;text-shadow:0 3px 0 #fff}
+.title h1 small{display:block;font-size:.72em;margin-top:4px}
+.title p{font-weight:800;margin-top:8px;font-size:clamp(15px,3.4vw,19px)}
+.title .st{position:absolute;font-size:22px}
+.bubble{background:#fff;border-radius:18px;padding:10px 14px;font-weight:800;font-size:15px;box-shadow:0 6px 18px -8px rgba(30,60,120,.35);margin:10px 0 0;position:relative;min-height:44px}
+.bubble::before{content:"";position:absolute;left:58px;top:-10px;border:10px solid transparent;border-bottom-color:#fff;border-top:0}
+/* progress */
+.prog{margin:16px 0 18px;background:#fff;border-radius:22px;padding:14px 16px;box-shadow:0 8px 24px -14px rgba(30,60,120,.4)}
+.prog .row{display:flex;justify-content:space-between;align-items:center;font-weight:900;margin-bottom:8px;gap:10px}
+.prog .row span{font-size:15px;color:#5B6488;font-weight:800}
+.bar{height:20px;background:#FFF1C2;border-radius:99px;overflow:hidden;position:relative}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#FFC800,#FF8A00);border-radius:99px;transition:width .6s cubic-bezier(.2,.9,.3,1.3)}
+.stars{display:flex;gap:4px;margin-top:10px;flex-wrap:wrap}
+.stars b{font-size:20px;filter:grayscale(1);opacity:.3;transition:.3s}
+.stars b.on{filter:none;opacity:1;transform:scale(1.15)}
+/* items */
+.list{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.item{position:relative;display:flex;align-items:center;gap:12px;background:#fff;border:3px solid var(--line);border-radius:22px;padding:12px 14px;text-align:left;min-height:78px;box-shadow:0 6px 16px -10px rgba(30,60,120,.35);transition:transform .15s,background .3s,border-color .3s}
+.item:hover{transform:translateY(-2px)}
+.item:active{transform:scale(.97)}
+.box{width:40px;height:40px;flex:none;border:4px solid var(--navy);border-radius:12px;display:grid;place-items:center;background:#fff;transition:.25s}
+.box svg{width:26px;height:26px}
+.box path{fill:none;stroke:#fff;stroke-width:4.5;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:30;stroke-dashoffset:30;transition:stroke-dashoffset .35s .1s}
+.em{font-size:32px;flex:none;transition:.3s}
+.tx{position:relative;font-weight:800;font-size:16.5px;line-height:1.25}
+.tx .t{background:linear-gradient(var(--red),var(--red)) no-repeat 0 58%/0% 3.5px;-webkit-box-decoration-break:clone;box-decoration-break:clone;transition:background-size .45s cubic-bezier(.6,0,.3,1)}
+.item.done{background:#F0FBF4;border-color:#9BDDB5}
+.item.done .box{background:var(--green);border-color:var(--green);animation:pop .4s}
+.item.done .box path{stroke-dashoffset:0}
+.item.done .tx{color:#7C86A8}
+.item.done .tx .t{background-size:100% 3.5px}
+.item.done .em{filter:grayscale(.4);transform:rotate(-10deg) scale(.9)}
+@keyframes pop{50%{transform:scale(1.25)}}
+.flystar{position:fixed;z-index:50;font-size:30px;pointer-events:none;transition:all .8s cubic-bezier(.5,-.4,.6,1)}
+/* footer */
+.actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:22px 0 6px}
+.btn{border-radius:99px;padding:13px 22px;font-weight:900;font-size:16px;display:inline-flex;gap:8px;align-items:center}
+.btn-r{background:linear-gradient(180deg,#FF3B42,#E4242A);color:#fff;box-shadow:0 5px 0 #A30F14}
+.btn-w{background:#fff;color:var(--navy);box-shadow:0 0 0 2px #E3E8F5 inset}
+.btn:active{transform:translateY(3px)}
+.foot{display:flex;align-items:center;gap:16px;margin-top:20px;background:#fff;border-radius:24px;padding:14px 16px;box-shadow:0 8px 24px -14px rgba(30,60,120,.4)}
+.foot img{width:110px;flex:none}
+.foot p{font-weight:800;font-size:15px;line-height:1.35}
+.foot p b{color:var(--red)}
+/* celebration */
+.modal{position:fixed;inset:0;background:rgba(29,43,94,.5);display:none;align-items:center;justify-content:center;z-index:60;padding:18px}
+.modal.on{display:flex}
+.card{background:#FFFCF0;border:5px solid var(--sun);border-radius:30px;max-width:440px;width:100%;padding:24px;text-align:center;animation:pop .5s}
+.card img{width:150px;margin:-80px auto 6px;display:block;filter:drop-shadow(0 8px 12px rgba(0,0,0,.2))}
+.card h2{color:var(--red);font-weight:900;font-size:32px;line-height:1.1}
+.card p{font-weight:800;margin:10px 0 18px;font-size:17px}
+.medal{font-size:70px;animation:pop 1.2s infinite}
+.conf{position:fixed;top:-20px;width:11px;height:15px;z-index:70;pointer-events:none;border-radius:3px;animation:cf linear forwards}
+@keyframes cf{to{transform:translateY(110vh) rotate(720deg)}}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,80px);opacity:0;background:var(--navy);color:#fff;font-weight:900;padding:11px 20px;border-radius:99px;z-index:80;transition:.35s;white-space:nowrap}
+.toast.on{transform:translate(-50%,0);opacity:1}
+@media (max-width:640px){
+  .list{grid-template-columns:1fr}
+  .rori{width:110px}
+  .head{gap:8px}
+  .title{padding:12px}
+  .foot img{width:86px}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* ===== Зимово-новорічний стиль ===== */
+body{position:relative;background:linear-gradient(180deg,#0B1F4D 0%,#173B7A 35%,#2C5FAE 65%,#BFDDFB 100%);background-attachment:fixed}
+.wrap{padding-top:64px;padding-bottom:150px}
+.garland{position:absolute;top:0;left:0;right:0;height:56px;z-index:5;pointer-events:none;overflow:hidden}
+.garland svg{position:absolute;top:0;left:0;width:100%;height:40px}
+.bulbs{position:absolute;top:0;left:0;right:0;display:flex;justify-content:space-around}
+.bulbs i{width:14px;height:20px;border-radius:50% 50% 50% 50%/60% 60% 40% 40%;margin-top:var(--y);box-shadow:0 0 12px 3px var(--c);background:var(--c);animation:glow 1.6s ease-in-out infinite;animation-delay:var(--d)}
+.bulbs i::before{content:"";display:block;width:8px;height:5px;background:#2E3A4A;margin:-4px auto 0;border-radius:2px}
+@keyframes glow{50%{opacity:.35;box-shadow:0 0 4px 1px var(--c)}}
+.title{background:linear-gradient(180deg,#E4242A,#B5121B);border:5px solid #FFD24A;box-shadow:0 10px 30px -10px rgba(0,0,0,.5),inset 0 0 0 3px rgba(255,255,255,.25)}
+.title h1{color:#fff;text-shadow:0 3px 0 #8C0B12}
+.title p{color:#FFF3C4}
+.title::after{content:"";position:absolute;left:12px;right:12px;bottom:-14px;height:14px;background:repeating-linear-gradient(90deg,#fff 0 10px,transparent 10px 20px);border-radius:0 0 10px 10px;opacity:.9}
+.title::before{content:"🎀";position:absolute;top:-26px;left:50%;transform:translateX(-50%);font-size:40px}
+.bubble{background:#F4FAFF;border:3px solid #CFE6FF}
+.bubble::before{border-bottom-color:#F4FAFF}
+.prog{background:#F4FAFF;border:3px solid #FFD24A}
+.bar{background:#E8F2FF;border:2px solid #fff}
+.bar i{background:repeating-linear-gradient(-45deg,#E4242A 0 12px,#fff 12px 24px);box-shadow:inset 0 0 0 2px rgba(228,36,42,.3)}
+.item{background:#fff;border-color:#CFE6FF;box-shadow:0 8px 18px -10px rgba(0,0,0,.45)}
+.item:nth-child(4n+1),.item:nth-child(4n+4){border-color:#FFD24A}
+.item:nth-child(4n+2),.item:nth-child(4n+3){border-color:#F3A3A6}
+.item::after{content:"❄";position:absolute;right:10px;top:4px;font-size:12px;color:#9CC4EA;opacity:.8}
+.item.done{background:linear-gradient(135deg,#EAF9EF,#F7FFF9);border-color:#2DB86A}
+.box{border-color:#B5121B;border-radius:50%}
+.item.done .box{background:#2DB86A;border-color:#1E8C4F}
+.btn-w{background:#F4FAFF}
+.foot{background:#F4FAFF;border:3px solid #FFD24A;justify-content:center;text-align:center}
+.ground{position:absolute;left:0;right:0;bottom:0;height:110px;z-index:2;pointer-events:none}
+.ground::before{content:"";position:absolute;inset:40px -10% -40px;background:#fff;border-radius:50% 50% 0 0/100% 100% 0 0;box-shadow:0 -6px 20px rgba(255,255,255,.6)}
+.ground span{position:absolute;bottom:22px;font-size:58px;filter:drop-shadow(0 4px 4px rgba(0,0,0,.2))}
+.snow i{color:#fff;opacity:.9}
+.moon{position:absolute;top:70px;right:6%;font-size:46px;z-index:0;opacity:.95;filter:drop-shadow(0 0 18px rgba(255,240,180,.7))}
+.card{border-color:#FFD24A;background:linear-gradient(180deg,#FFFFFF,#EEF6FF)}
+.card h2{color:#B5121B}
+@media (max-width:640px){.title .st{display:none}.prog .row{flex-wrap:wrap;gap:4px 10px}.prog .row span{width:100%}.ground span{font-size:42px}.ground{height:90px}.moon{display:none}.wrap{padding-bottom:120px}}
+</style>
+</head>
+<body>
+<div class="snow" id="snow"></div>
+<div class="garland"><svg viewBox="0 0 1000 40" preserveAspectRatio="none"><path d="M0 8 Q23 30 45 8 T91 8 T136 8 T182 8 T227 8 T273 8 T318 8 T364 8 T409 8 T455 8 T500 8 T545 8 T591 8 T636 8 T682 8 T727 8 T773 8 T818 8 T864 8 T909 8 T955 8 T1000 8" stroke="#2E5A2E" stroke-width="2.5" fill="none"/></svg><div class="bulbs"><i style="--c:#FF4D4D;--d:0.0s;--y:18px"></i><i style="--c:#FFD24A;--d:0.4s;--y:14px"></i><i style="--c:#3DDC84;--d:0.8s;--y:10px"></i><i style="--c:#4DB8FF;--d:1.2000000000000002s;--y:10px"></i><i style="--c:#FF8AD8;--d:0.0s;--y:14px"></i><i style="--c:#FF4D4D;--d:0.4s;--y:18px"></i><i style="--c:#FFD24A;--d:0.8s;--y:18px"></i><i style="--c:#3DDC84;--d:1.2000000000000002s;--y:14px"></i><i style="--c:#4DB8FF;--d:0.0s;--y:10px"></i><i style="--c:#FF8AD8;--d:0.4s;--y:10px"></i><i style="--c:#FF4D4D;--d:0.8s;--y:14px"></i><i style="--c:#FFD24A;--d:1.2000000000000002s;--y:18px"></i><i style="--c:#3DDC84;--d:0.0s;--y:18px"></i><i style="--c:#4DB8FF;--d:0.4s;--y:14px"></i><i style="--c:#FF8AD8;--d:0.8s;--y:10px"></i><i style="--c:#FF4D4D;--d:1.2000000000000002s;--y:10px"></i><i style="--c:#FFD24A;--d:0.0s;--y:14px"></i><i style="--c:#3DDC84;--d:0.4s;--y:18px"></i><i style="--c:#4DB8FF;--d:0.8s;--y:18px"></i><i style="--c:#FF8AD8;--d:1.2000000000000002s;--y:14px"></i><i style="--c:#FF4D4D;--d:0.0s;--y:10px"></i><i style="--c:#FFD24A;--d:0.4s;--y:10px"></i></div></div><div class="moon">🌙</div><div class="ground"><span style="left:2%">🎄</span><span style="left:11%;font-size:40px">🎁</span><span style="right:12%;font-size:42px">⛄</span><span style="right:3%">🎄</span><span style="left:46%;font-size:36px">🎁</span></div>
+<div class="wrap">
+  <div class="head">
+    <div class="rori" id="rori" title="Натисни на Сніжика!"><svg viewBox="0 0 120 140" xmlns="http://www.w3.org/2000/svg" aria-label="Сніговик"><ellipse cx="60" cy="134" rx="38" ry="5" fill="#9CC4EA" opacity=".5"/><g class="arm"><path d="M30 78 L6 62 M14 67 L8 56 M14 67 L4 70" stroke="#7A4A1E" stroke-width="4" stroke-linecap="round" fill="none"/></g><g class="armR"><path d="M90 78 L114 58 M106 64 L110 52 M106 64 L117 66" stroke="#7A4A1E" stroke-width="4" stroke-linecap="round" fill="none"/></g><circle cx="60" cy="104" r="30" fill="#fff" stroke="#C9DDF2" stroke-width="3"/><circle cx="60" cy="66" r="23" fill="#fff" stroke="#C9DDF2" stroke-width="3"/><circle cx="60" cy="96" r="3.6" fill="#E4242A"/><circle cx="60" cy="110" r="3.6" fill="#E4242A"/><circle cx="60" cy="72" r="3" fill="#E4242A"/><circle cx="60" cy="34" r="20" fill="#fff" stroke="#C9DDF2" stroke-width="3"/><path d="M38 50 Q60 60 82 50 L84 57 Q60 67 36 57Z" fill="#E4242A"/><path d="M70 56 L80 76 L72 77 L66 58Z" fill="#C81C22"/><path d="M40 22 Q42 4 60 4 Q78 4 80 22 Z" fill="#E4242A"/><rect x="37" y="19" width="46" height="8" rx="4" fill="#fff"/><circle cx="60" cy="4" r="5" fill="#fff"/><g class="eyes"><circle cx="52" cy="32" r="3.2" fill="#2B2340"/><circle cx="68" cy="32" r="3.2" fill="#2B2340"/><circle cx="53" cy="31" r="1" fill="#fff"/><circle cx="69" cy="31" r="1" fill="#fff"/></g><path d="M60 37 L77 41 L60 42Z" fill="#FF8A00"/><path d="M50 44 Q60 51 70 44" stroke="#2B2340" stroke-width="2.5" fill="none" stroke-linecap="round"/><circle cx="46" cy="40" r="3.5" fill="#FF9FA0" opacity=".6"/><circle cx="74" cy="40" r="3.5" fill="#FF9FA0" opacity=".6"/></svg></div>
+    <div class="title">
+      <span class="st" style="left:12px;top:8px">🎄</span><span class="st" style="right:12px;top:8px">🎄</span>
+      <h1>ЧЕК-ЛИСТ<small>новорічних канікул</small></h1>
+      <p>Виконали? Натисніть — і закресліть! ✏️</p>
+    </div>
+  </div>
+  <div class="bubble" id="bubble">Привіт! 😊 Я підготував для тебе завдання, щоб новорічні канікули були веселими! 💛</div>
+
+  <div class="prog">
+    <div class="row">🏆 Виконано: <b id="cnt">0 з 18</b><span id="lvl">Починаємо пригоду!</span></div>
+    <div class="bar"><i id="bar"></i></div>
+    <div class="stars" id="stars"></div>
+  </div>
+
+  <div class="list" id="list"></div>
+
+  <div class="actions">
+    <button class="btn btn-r" id="share">📤 Поділитися в групі</button>
+    <button class="btn btn-w" id="reset">↺ Почати спочатку</button>
+  </div>
+
+  <div class="foot"><p><b>Діліться фото виконаного в групі!</b><br>З Новим роком і веселих зимових канікул! 🎄✨</p></div>
+</div>
+
+<div class="modal" id="modal"><div class="card"><div class="sunbig"><svg viewBox="0 0 120 140" xmlns="http://www.w3.org/2000/svg" aria-label="Сніговик"><ellipse cx="60" cy="134" rx="38" ry="5" fill="#9CC4EA" opacity=".5"/><g class="arm"><path d="M30 78 L6 62 M14 67 L8 56 M14 67 L4 70" stroke="#7A4A1E" stroke-width="4" stroke-linecap="round" fill="none"/></g><g class="armR"><path d="M90 78 L114 58 M106 64 L110 52 M106 64 L117 66" stroke="#7A4A1E" stroke-width="4" stroke-linecap="round" fill="none"/></g><circle cx="60" cy="104" r="30" fill="#fff" stroke="#C9DDF2" stroke-width="3"/><circle cx="60" cy="66" r="23" fill="#fff" stroke="#C9DDF2" stroke-width="3"/><circle cx="60" cy="96" r="3.6" fill="#E4242A"/><circle cx="60" cy="110" r="3.6" fill="#E4242A"/><circle cx="60" cy="72" r="3" fill="#E4242A"/><circle cx="60" cy="34" r="20" fill="#fff" stroke="#C9DDF2" stroke-width="3"/><path d="M38 50 Q60 60 82 50 L84 57 Q60 67 36 57Z" fill="#E4242A"/><path d="M70 56 L80 76 L72 77 L66 58Z" fill="#C81C22"/><path d="M40 22 Q42 4 60 4 Q78 4 80 22 Z" fill="#E4242A"/><rect x="37" y="19" width="46" height="8" rx="4" fill="#fff"/><circle cx="60" cy="4" r="5" fill="#fff"/><g class="eyes"><circle cx="52" cy="32" r="3.2" fill="#2B2340"/><circle cx="68" cy="32" r="3.2" fill="#2B2340"/><circle cx="53" cy="31" r="1" fill="#fff"/><circle cx="69" cy="31" r="1" fill="#fff"/></g><path d="M60 37 L77 41 L60 42Z" fill="#FF8A00"/><path d="M50 44 Q60 51 70 44" stroke="#2B2340" stroke-width="2.5" fill="none" stroke-linecap="round"/><circle cx="46" cy="40" r="3.5" fill="#FF9FA0" opacity=".6"/><circle cx="74" cy="40" r="3.5" fill="#FF9FA0" opacity=".6"/></svg></div><div class="medal">🏅</div><h2>Ура! Усі завдання виконано!</h2><p>Ви — справжні чемпіони зимових канікул! Сніжик вами дуже пишається ⛄💛</p><button class="btn btn-r" id="close">Святкуємо! 🎉</button></div></div>
+<div class="modal" id="ask"><div class="card" style="padding-top:26px"><h2 style="font-size:26px">Почати спочатку?</h2><p>Усі закреслені завдання знову стануть невиконаними.</p><div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap"><button class="btn btn-r" id="askYes">Так, почати</button><button class="btn btn-w" id="askNo">Ні, залишити</button></div></div></div>
+<div class="modal" id="shareBox"><div class="card" style="padding-top:26px"><h2 style="font-size:26px">Текст для групи</h2><p style="margin:8px 0 10px">Скопіюйте й вставте в групу батьків 💛</p><textarea id="shareTxt" readonly style="width:100%;height:220px;border:3px solid #FFD65A;border-radius:16px;padding:10px;font:600 15px Nunito,system-ui,sans-serif;color:#1D2B5E;resize:none"></textarea><div style="display:flex;gap:10px;justify-content:center;margin-top:12px;flex-wrap:wrap"><button class="btn btn-r" id="copyBtn">📋 Копіювати</button><button class="btn btn-w" id="shareClose">Закрити</button></div></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+const ITEMS=[['🎬','Сходити в кіно на новий мультфільм'],['🍿','Влаштувати домашній кінотеатр із попкорном'],['📺','Подивитися новорічний мультфільм усією родиною'],['⛄','Зліпити сніговика'],['🎄','Зробити саморобну іграшку на ялинку'],['🍪','Спекти печиво разом'],['🛷','Покататися на санчатах або ковзанах'],['🐦','Зробити годівничку для пташок'],['🎭','Показати виставу з мʼяких іграшок'],['🧦','Влаштувати піжамну вечірку'],['🗺️','Знайти скарб за саморобною картою'],['📚','Прочитати нову книжку перед сном'],['🎨','Намалювати зимову картину'],['💌','Зробити листівку для бабусі й дідуся'],['🎶','Заколядувати всією родиною'],['❄️','Вирізати сніжинки на вікно'],['📸','Зробити найсмішніше родинне фото'],['🤗','Обійматися щодня!']];
+const $=s=>document.querySelector(s);
+const KEY='rori_kanikuly_v1';
+let done=[];try{done=JSON.parse(localStorage.getItem(KEY))||[]}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(done))}catch(e){}};
+const CHEERS=['Супер! Так тримати!','Молодці! Ще одна пригода!','Ура! Сніжик аплодує! 👏','Чудово! Ви найкращі!','Вау! Яка весела родина!','Зірочка ваша! ⭐'];
+const LEVELS=[[0,'Починаємо пригоду!'],[3,'Юні мандрівники 🧭'],[7,'Зимові дослідники ❄️'],[11,'Майстри веселощів 🎉'],[15,'Майже чемпіони! 🔥'],[18,'Чемпіони канікул! 🏆']];
+
+/* sound */
+let AC;function tone(f,t,d,v=.15,type='triangle'){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(0,AC.currentTime+t);g.gain.linearRampToValueAtTime(v,AC.currentTime+t+.02);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+t+d);o.connect(g);g.connect(AC.destination);o.start(AC.currentTime+t);o.stop(AC.currentTime+t+d+.05)}catch(e){}}
+const sGood=()=>[523,659,784].forEach((f,i)=>tone(f,i*.08,.22));
+const sUndo=()=>tone(330,0,.15,.08,'sine');
+const sWin=()=>[523,659,784,1047,784,1047].forEach((f,i)=>tone(f,i*.12,.3));
+
+function render(){
+  $('#list').innerHTML=ITEMS.map((it,i)=>`<button class="item ${done.includes(i)?'done':''}" data-i="${i}" aria-pressed="${done.includes(i)}"><span class="box"><svg viewBox="0 0 26 26"><path d="M5 13.5l5 5L21 7.5"/></svg></span><span class="em">${it[0]}</span><span class="tx"><span class="t">${it[1]}</span></span></button>`).join('');
+  document.querySelectorAll('.item').forEach(b=>b.onclick=()=>toggle(+b.dataset.i,b));
+  update(false);
+}
+function update(anim=true){
+  const n=done.length,N=ITEMS.length;
+  $('#cnt').textContent=`${n} з ${N}`;$('#bar').style.width=(n/N*100)+'%';
+  $('#lvl').textContent=LEVELS.filter(l=>n>=l[0]).pop()[1];
+  $('#stars').innerHTML=ITEMS.map((_,i)=>`<b class="${i<n?'on':''}">⭐</b>`).join('');
+}
+function say(t){$('#bubble').textContent=t}
+function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),1800)}
+function fly(from){const r=from.getBoundingClientRect(),t=document.querySelectorAll('#stars b')[done.length-1];if(!t)return;const tr=t.getBoundingClientRect();const s=document.createElement('div');s.className='flystar';s.textContent='⭐';s.style.left=r.left+20+'px';s.style.top=r.top+10+'px';document.body.appendChild(s);requestAnimationFrame(()=>{s.style.left=tr.left+'px';s.style.top=tr.top+'px';s.style.transform='scale(.6)'});setTimeout(()=>s.remove(),850)}
+function toggle(i,el){
+  if(done.includes(i)){done=done.filter(x=>x!==i);el.classList.remove('done');sUndo();say('Нічого страшного — спробуєте ще раз 🙂')}
+  else{done.push(i);el.classList.add('done');sGood();const c=CHEERS[Math.floor(Math.random()*CHEERS.length)];say(c);fly(el);hop();
+    if(done.length===ITEMS.length)setTimeout(win,600)}
+  el.setAttribute('aria-pressed',done.includes(i));save();update();
+}
+function hop(){const r=$('#rori');r.classList.remove('hop');void r.offsetWidth;r.classList.add('hop')}
+function confetti(n=110){const c=['#FFC800','#E4242A','#2F80ED','#2DB86A','#8E5CF6','#FF8A00'];for(let i=0;i<n;i++){const e=document.createElement('i');e.className='conf';e.style.left=Math.random()*100+'vw';e.style.background=c[i%6];e.style.animationDuration=1.8+Math.random()*2+'s';e.style.animationDelay=Math.random()*.6+'s';if(i%3==0)e.style.borderRadius='50%';document.body.appendChild(e);setTimeout(()=>e.remove(),4600)}}
+function win(){sWin();confetti();$('#modal').classList.add('on');say('Ви виконали все! Ви — чемпіони канікул! 🏆')}
+$('#close').onclick=()=>{$('#modal').classList.remove('on');confetti(60)};
+$('#modal').onclick=e=>{if(e.target.id==='modal')$('#modal').classList.remove('on')};
+$('#rori').onclick=()=>{hop();tone(660,0,.1);say(done.length?`Ви вже виконали ${done.length} з ${ITEMS.length}! Так тримати! 💪`:'Обирайте будь-яке завдання і натискайте на нього!')};
+$('#reset').onclick=()=>$('#ask').classList.add('on');
+$('#askNo').onclick=()=>$('#ask').classList.remove('on');
+$('#askYes').onclick=()=>{$('#ask').classList.remove('on');done=[];save();render();say('Починаємо нову пригоду! ❄️')};
+$('#share').onclick=async()=>{
+  const n=done.length,txt=`Ми виконали ${n} з ${ITEMS.length} завдань чек-листа веселих канікул! ${n===ITEMS.length?'🏆 Ми чемпіони канікул!':'⭐'}\n\n`+ITEMS.map((it,i)=>(done.includes(i)?'✅ ':'⬜ ')+it[1]).join('\n');
+  $('#shareTxt').value=txt;
+  try{await navigator.clipboard.writeText(txt);toast('📋 Скопійовано — вставте в групу!');return}catch(e){}
+  $('#shareBox').classList.add('on');
+};
+$('#copyBtn').onclick=async()=>{const t=$('#shareTxt');try{await navigator.clipboard.writeText(t.value);toast('📋 Скопійовано!')}catch(e){t.focus();t.select();toast('Виділено — натисніть «Копіювати» в меню')}};
+$('#shareClose').onclick=()=>$('#shareBox').classList.remove('on');
+
+/* snow */
+(function(){const s=$('#snow');for(let i=0;i<40;i++){const f=document.createElement('i');f.textContent=i%3?'❄':'•';f.style.left=Math.random()*100+'vw';f.style.fontSize=10+Math.random()*16+'px';f.style.animationDuration=8+Math.random()*10+'s';f.style.animationDelay=-Math.random()*15+'s';s.appendChild(f)}})();
+render();
+</script>
+</body>
+</html>
